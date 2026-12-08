@@ -73,3 +73,37 @@ def test_history_with_no_entries_returns_empty_list():
 def test_history_rejects_start_after_end():
     with pytest.raises(ValueError):
         make_service().history(start=date(2026, 11, 23), end=date(2026, 11, 20))
+
+
+def test_weekly_suggestion_losing_too_slowly():
+    service = make_service([
+        {"date": "2026-11-17", "lbs": 177.0},
+        {"date": "2026-11-23", "lbs": 176.8},
+    ])
+    change, _ = service.weekly_suggestion(165, GOAL_DATE, today=TODAY)
+    assert change == -150
+
+
+def test_weekly_suggestion_losing_too_fast():
+    service = make_service([
+        {"date": "2026-11-17", "lbs": 178.0},
+        {"date": "2026-11-23", "lbs": 176.0},
+    ])
+    change, _ = service.weekly_suggestion(165, GOAL_DATE, today=TODAY)
+    assert change == 150
+
+
+def test_weekly_suggestion_on_track():
+    service = make_service([
+        {"date": "2026-11-17", "lbs": 177.4},
+        {"date": "2026-11-23", "lbs": 176.0},
+    ])
+    change, _ = service.weekly_suggestion(165, GOAL_DATE, today=TODAY)
+    assert change == 0
+
+
+def test_weekly_suggestion_needs_two_recent_weights():
+    service = make_service([{"date": "2026-11-23", "lbs": 176.0}])
+    change, message = service.weekly_suggestion(165, GOAL_DATE, today=TODAY)
+    assert change == 0
+    assert "Not enough data" in message
