@@ -3,23 +3,23 @@ from contextlib import closing
 
 
 class SqliteWeightRepository:
-    """Stores goal-tracking weight entries (lbs) in the SQLite database."""
+    """Reads and writes weight entries (lbs) in the weight_logs table used by the web app."""
 
     def __init__(self, db_path="nutrition.db"):
         self.db_path = db_path
         with closing(sqlite3.connect(self.db_path)) as conn:
             conn.execute(
-                "CREATE TABLE IF NOT EXISTS goal_weights ("
+                "CREATE TABLE IF NOT EXISTS weight_logs ("
                 "id INTEGER PRIMARY KEY AUTOINCREMENT, "
-                "entry_date TEXT NOT NULL, "
-                "lbs REAL NOT NULL)"
+                "log_date TEXT NOT NULL, "
+                "weight REAL NOT NULL)"
             )
             conn.commit()
 
     def add(self, entry_date, lbs):
         with closing(sqlite3.connect(self.db_path)) as conn:
             conn.execute(
-                "INSERT INTO goal_weights (entry_date, lbs) VALUES (?, ?)",
+                "INSERT INTO weight_logs (log_date, weight) VALUES (?, ?)",
                 (entry_date, lbs),
             )
             conn.commit()
@@ -27,7 +27,7 @@ class SqliteWeightRepository:
     def all(self):
         with closing(sqlite3.connect(self.db_path)) as conn:
             rows = conn.execute(
-                "SELECT entry_date, lbs FROM goal_weights ORDER BY entry_date, id"
+                "SELECT log_date, weight FROM weight_logs ORDER BY log_date, id"
             ).fetchall()
         return [{"date": d, "lbs": w} for d, w in rows]
 
