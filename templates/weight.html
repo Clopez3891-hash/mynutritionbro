@@ -2,19 +2,26 @@
 {% block content %}
 <h1>Weight Log</h1>
 {% if error %}<p class="error">{{ error }}</p>{% endif %}
-<form method="post" action="{{ url_for('weight', sort=sort) }}">
+<form method="post" action="{{ url_for('weight', sort=sort, start=start or None, end=end or None) }}">
   <label>Date <input type="date" name="log_date" value="{{ form.log_date }}"></label>
   <label>Weight (lbs) <input type="text" name="weight" value="{{ form.weight }}"></label>
   <button type="submit">Add Weight</button>
 </form>
+<form method="get" action="{{ url_for('weight') }}">
+  <input type="hidden" name="sort" value="{{ sort }}">
+  <label>From <input type="date" name="start" value="{{ start }}"></label>
+  <label>To <input type="date" name="end" value="{{ end }}"></label>
+  <button type="submit">Filter</button>
+  <a href="{{ url_for('weight', sort=sort) }}">Clear</a>
+</form>
 <p>Sort:
-  <a href="{{ url_for('weight', sort='newest') }}">Newest first</a> |
-  <a href="{{ url_for('weight', sort='oldest') }}">Oldest first</a>
+  <a href="{{ url_for('weight', sort='newest', start=start or None, end=end or None) }}">Newest first</a> |
+  <a href="{{ url_for('weight', sort='oldest', start=start or None, end=end or None) }}">Oldest first</a>
 </p>
 {% if entries %}
 <table>
   <tr><th>Date</th><th>Weight (lbs)</th></tr>
-  {% for e in entries %}<tr><td>{{ e.log_date }}</td><td>{{ e.weight }}</td></tr>{% endfor %}
+  {% for e in entries %}<tr><td>{{ e.date }}</td><td>{{ e.lbs }}</td></tr>{% endfor %}
 </table>
-{% else %}<p>No weight entries yet.</p>{% endif %}
+{% else %}<p>No weight entries found.</p>{% endif %}
 {% endblock %}
