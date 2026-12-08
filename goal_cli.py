@@ -71,11 +71,19 @@ def show_history(service):
     for e in entries:
         print(f"{e['date']}: {e['lbs']} lbs")
 
+def show_weekly_suggestion(service):
+    goal_lbs = ask_float("Goal weight in lbs: ")
+    goal_date = ask_date("Goal date (YYYY-MM-DD): ")
+    try:
+        _, message = service.weekly_suggestion(goal_lbs, goal_date)
+        print(message)
+    except ValueError as err:
+        print(f"Error: {err}")
 
 def main():
     service = GoalService(SqliteWeightRepository("nutrition.db"), CalorieCalculator())
     while True:
-        print("\n1) Log weight\n2) Daily calorie target\n3) Weight history\n0) Quit")
+        print("\n1) Log weight\n2) Daily calorie target\n3) Weight history\n4) Weekly suggestion\n0) Quit")
         choice = input("Choose: ").strip()
         if choice == "1":
             log_weight(service)
@@ -83,6 +91,8 @@ def main():
             show_daily_target(service)
         elif choice == "3":
             show_history(service)
+        elif choice == "4":
+            show_weekly_suggestion(service)
         elif choice == "0":
             break
         else:
