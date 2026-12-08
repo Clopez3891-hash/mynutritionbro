@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Food Log</h1>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+<form method="post">
+  <label>Date <input type="date" name="log_date" value="{{ form.log_date }}"></label>
+  <label>Food <input type="text" name="food_name" value="{{ form.food_name }}"></label>
+  <label>Calories <input type="text" name="calories" value="{{ form.calories }}"></label>
+  <button type="submit">Add Food</button>
+</form>
+{% if entries %}
+<table>
+  <tr><th>Date</th><th>Food</th><th>Calories</th></tr>
+  {% for e in entries %}<tr><td>{{ e.log_date }}</td><td>{{ e.food_name }}</td><td>{{ e.calories }}</td></tr>{% endfor %}
+</table>
+{% else %}<p>No food entries yet.</p>{% endif %}
+{% endblock %}
