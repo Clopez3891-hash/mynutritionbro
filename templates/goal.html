@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Goal</h1>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+<form method="post">
+  <p><label>Goal weight (lbs) <input type="text" name="goal_weight" value="{{ form.goal_weight }}"></label></p>
+  <p><label>Goal date <input type="date" name="goal_date" value="{{ form.goal_date }}"></label></p>
+  <p><label>Height (inches) <input type="text" name="height_in" value="{{ form.height_in }}"></label></p>
+  <p><label>Age <input type="text" name="age" value="{{ form.age }}"></label></p>
+  <p><label>Sex
+    <select name="sex">
+      <option value="m" {% if form.sex == 'm' %}selected{% endif %}>Male</option>
+      <option value="f" {% if form.sex == 'f' %}selected{% endif %}>Female</option>
+    </select>
+  </label></p>
+  <p><label>Calories burned from daily activity <input type="text" name="activity" value="{{ form.activity }}"></label></p>
+  <button type="submit">Calculate</button>
+</form>
+{% if result %}
+<h2>Your daily calorie target: {{ result.target }} kcal</h2>
+<p>Based on your latest logged weight of {{ result.current }} lbs.</p>
+<p>Weekly check: {{ result.message }}</p>
+{% if result.change %}<p>Adjusted target for this week: {{ result.adjusted }} kcal</p>{% endif %}
+{% endif %}
+{% endblock %}
