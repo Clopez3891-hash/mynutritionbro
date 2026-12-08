@@ -51,7 +51,7 @@ Stop the app with Ctrl+C.
 - Run `pip install -r requirements.txt` (now includes pytest).
 
 ### Try the new feature
-1. From the project root, run `python goal_cli.py`.
+1. Replaced in Sprint 3 by the Goal page in the web app.
 2. Choose 1 to log your weight in lbs (press Enter for today's date).
 3. Choose 2 and enter goal weight (lbs), a future goal date (YYYY-MM-DD), height (inches), age, sex (m/f), and activity calories. Your daily calorie target is shown. A past goal date shows an error.
 
@@ -63,3 +63,23 @@ From the project root: `python -m pytest -v`
 - The estimate uses 3,500 calories per pound.
 - This menu is separate from the Sprint 1 app screens; both use the same nutrition.db.
 - Not done this sprint (planned for Sprint 3): weight history with date filtering, weekly calorie adjustment suggestions, and connecting the calorie target to the main app pages.
+
+## Sprint 3: Final version
+
+### Run the app
+1. `pip install -r requirements.txt`
+2. `python app.py`
+3. Open http://127.0.0.1:5000
+
+### Features
+- Weight Log: add weights (lbs), sort newest or oldest, and filter by start and end date
+- Food Log: add food and calories
+- Goal: enter goal weight, goal date, height (in), age, sex, and activity calories to see a daily calorie target and a weekly suggestion based on your last 7 days of weights
+
+### Run the automated tests
+`python -m pytest -v` (38 tests). GitHub Actions CI runs them on every push.
+
+### Known limitations
+- Goal settings are entered each time, not saved.
+- The estimate uses 3,500 calories per pound.
+- The weekly suggestion needs two weights in the last 7 days.
