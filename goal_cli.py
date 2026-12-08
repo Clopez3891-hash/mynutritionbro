@@ -21,6 +21,17 @@ def ask_date(prompt):
             print("Use the format YYYY-MM-DD.")
 
 
+def ask_optional_date(prompt):
+    while True:
+        raw = input(prompt).strip()
+        if not raw:
+            return None
+        try:
+            return date.fromisoformat(raw)
+        except ValueError:
+            print("Use the format YYYY-MM-DD, or press Enter to skip.")
+
+
 def log_weight(service):
     raw = input("Date (YYYY-MM-DD, or press Enter for today): ").strip()
     entry_date = raw or date.today().isoformat()
@@ -46,15 +57,32 @@ def show_daily_target(service):
         print(f"Error: {err}")
 
 
+def show_history(service):
+    start = ask_optional_date("Start date (YYYY-MM-DD, Enter to skip): ")
+    end = ask_optional_date("End date (YYYY-MM-DD, Enter to skip): ")
+    try:
+        entries = service.history(start, end)
+    except ValueError as err:
+        print(f"Error: {err}")
+        return
+    if not entries:
+        print("No entries found.")
+        return
+    for e in entries:
+        print(f"{e['date']}: {e['lbs']} lbs")
+
+
 def main():
     service = GoalService(SqliteWeightRepository("nutrition.db"), CalorieCalculator())
     while True:
-        print("\n1) Log weight\n2) Daily calorie target\n0) Quit")
+        print("\n1) Log weight\n2) Daily calorie target\n3) Weight history\n0) Quit")
         choice = input("Choose: ").strip()
         if choice == "1":
             log_weight(service)
         elif choice == "2":
             show_daily_target(service)
+        elif choice == "3":
+            show_history(service)
         elif choice == "0":
             break
         else:

@@ -29,3 +29,15 @@ class GoalService:
         return self.calculator.daily_target(
             current, goal_lbs, days_left, bmr, activity_kcal
         )
+    
+    def history(self, start=None, end=None):
+        """Weight entries, newest first. start and end are optional date objects."""
+        if start and end and start > end:
+            raise ValueError("Start date must be on or before end date")
+        entries = self.repository.all()
+        if start:
+            entries = [e for e in entries if date.fromisoformat(e["date"]) >= start]
+        if end:
+            entries = [e for e in entries if date.fromisoformat(e["date"]) <= end]
+        return list(reversed(entries)
+        )

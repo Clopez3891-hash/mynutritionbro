@@ -44,3 +44,32 @@ def test_log_weight_rejects_negative():
 def test_log_weight_rejects_bad_date_format():
     with pytest.raises(ValueError):
         make_service().log_weight("11/23/2026", 176.0)
+
+def test_history_is_newest_first():
+    service = make_service([
+        {"date": "2026-11-20", "lbs": 178.0},
+        {"date": "2026-11-22", "lbs": 177.0},
+        {"date": "2026-11-23", "lbs": 176.0},
+    ])
+    assert [e["date"] for e in service.history()] == [
+        "2026-11-23", "2026-11-22", "2026-11-20"
+    ]
+
+
+def test_history_filters_by_start_and_end():
+    service = make_service([
+        {"date": "2026-11-20", "lbs": 178.0},
+        {"date": "2026-11-22", "lbs": 177.0},
+        {"date": "2026-11-23", "lbs": 176.0},
+    ])
+    result = service.history(start=date(2026, 11, 21), end=date(2026, 11, 22))
+    assert [e["date"] for e in result] == ["2026-11-22"]
+
+
+def test_history_with_no_entries_returns_empty_list():
+    assert make_service().history() == []
+
+
+def test_history_rejects_start_after_end():
+    with pytest.raises(ValueError):
+        make_service().history(start=date(2026, 11, 23), end=date(2026, 11, 20))
